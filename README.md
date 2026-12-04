@@ -1,39 +1,62 @@
 # Quizzer
 
-Django quiz application with Ukrainian and English interfaces.
+Quizzer — вебзастосунок на Django для створення та проходження вікторин. Інтерфейс доступний українською та англійською.
 
-## Local setup (PowerShell)
+## Можливості
+
+- Створюйте публічні та приватні вікторини. До приватної вікторини можна приєднатися за кодом запрошення.
+- Обирайте категорію та налаштовуйте порядок запитань і відповідей. За замовчуванням перемішуються лише варіанти відповідей.
+- Додавайте до запитань зображення за посиланням або завантажуйте файли JPEG, PNG, WebP чи GIF розміром до 5 МБ.
+- Зберігайте публічні вікторини в обраному та переглядайте історію своїх проходжень.
+- Переглядайте статистику власних вікторин: кількість спроб, середній результат і частку помилок для кожного поточного запитання. Пропущене запитання зараховується як помилка. Старі спроби враховуються в загальній статистиці, навіть якщо для них немає даних за окремими запитаннями.
+
+## Локальний запуск
+
+Відкрийте папку проєкту у VS Code і запустіть термінал PowerShell. Виконайте команди з папки, де розташований `manage.py`.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe manage.py migrate
-.\.venv\Scripts\python.exe manage.py createsuperuser
 .\.venv\Scripts\python.exe manage.py runserver
 ```
 
-## Quiz features
+Відкрийте [Quizzer у браузері](http://127.0.0.1:8000/). Щоб зупинити сервер, натисніть `Ctrl+C`. Для наступних запусків достатньо останньої команди.
 
-- Save public quizzes to Favorites from the quiz detail page.
-- Select a category and configure answer/question shuffling in the editor. Answer shuffling is enabled by default; question shuffling is optional.
-- Upload JPEG, PNG, WebP or GIF images (maximum 5 MB) for questions, or choose the Image type and supply an image URL. Leaving the upload empty preserves the existing image; Remove image clears it.
-- Author statistics show total attempts, average scores, and error rates for current questions. Per-question data is available only for attempts made after this feature was added; skipped questions count as incorrect. Existing overall results remain included.
-- Initial categories are History, Science, Programming, Cinema, Geography and General knowledge. Administrators can manage categories at `/admin/quizzes/category/`.
-
-## Notifications
-
-Use Follow author on a quiz page to receive an in-site notification when that author first makes a quiz public. Editing or republishing the same quiz does not send another notification. Private quizzes and drafts do not appear in the notification feed. Manage subscriptions and mark notifications as read on the Notifications page.
-
-Quiz of the week is opt-in on that page. An administrator chooses a public published quiz at `/admin/quizzes/weeklyquiz/add/`, with the Monday date identifying the week. Saving a new selection immediately notifies opted-in users. Future dates are rejected; there is no background scheduler or email delivery. Existing selections cannot be edited through the admin.
-
-## Verification and media
+Якщо потрібен доступ до [панелі адміністратора](http://127.0.0.1:8000/admin/), створіть обліковий запис адміністратора:
 
 ```powershell
+.\.venv\Scripts\python.exe manage.py createsuperuser
+```
+
+## Сповіщення
+
+На сторінці вікторини можна підписатися на автора. Коли автор уперше робить вікторину публічною, підписники отримують сповіщення на сайті. Редагування та повторна публікація тієї самої вікторини не створюють нового сповіщення. Чернетки та приватні вікторини у стрічці не відображаються.
+
+На сторінці сповіщень можна керувати підписками, позначати повідомлення як прочитані й окремо підписатися на **вікторину тижня**.
+
+## Адміністрування
+
+- **Категорії.** Початковий набір охоплює історію, науку, програмування, кіно, географію та загальні знання. Керувати категоріями можна за адресою `/admin/quizzes/category/`.
+- **Вікторина тижня.** За адресою `/admin/quizzes/weeklyquiz/add/` адміністратор обирає опубліковану публічну вікторину й указує дату понеділка відповідного тижня. Після збереження підписники одразу отримують сповіщення на сайті. Майбутні дати недоступні. Збережений вибір не можна відредагувати через панель адміністратора.
+
+## Перевірка проєкту
+
+```powershell
+# Запустити тести
 .\.venv\Scripts\python.exe manage.py test
+
+# Перевірити конфігурацію Django
 .\.venv\Scripts\python.exe manage.py check
+
+# Перевірити, чи всі зміни моделей мають відповідні міграції
 .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
 
-Uploads are stored in `media/` and excluded from Git. Development Django serves them with `DEBUG=True`; production hosting must serve and persist `MEDIA_ROOT` separately. Replaced/deleted image files are retained on disk rather than automatically deleted.
+## Зображення та переклади
 
-Translations are in [locale/](locale/). GNU gettext is required to run `makemessages` and `compilemessages`.
+Завантажені зображення зберігаються в `media/`. Ця папка виключена з Git. Під час редагування запитання порожнє поле завантаження зберігає попереднє зображення. Опція видалення прибирає його із запитання, але сам файл залишається на диску. Це також стосується замінених зображень.
+
+Під час локальної розробки з `DEBUG=True` медіафайли віддає Django. Для розгортання на сервері потрібно окремо налаштувати зберігання та роздачу файлів із `MEDIA_ROOT`.
+
+Переклади інтерфейсу містяться в папці [locale/](locale/). Для оновлення та компіляції перекладів командами `makemessages` і `compilemessages` потрібен GNU gettext.
